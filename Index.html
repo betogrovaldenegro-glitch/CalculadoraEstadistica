@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculadora de Varianza</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: #f5f7fa;
+            color: #333;
+            line-height: 1.6;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background-color: white;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            padding: 30px;
+        }
+        
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            border-bottom: 1px solid #eaeaea;
+            padding-bottom: 20px;
+        }
+        
+        h1 {
+            color: #2c3e50;
+            margin-bottom: 10px;
+        }
+        
+        .description {
+            color: #7f8c8d;
+            font-size: 1.1rem;
+        }
+        
+        .calculator {
+            display: flex;
+            flex-direction: column;
+            gap: 30px;
+        }
+        
+        .data-input {
+            background-color: #f9f9f9;
+            padding: 20px;
+            border-radius: 8px;
+        }
+        
+        h2 {
+            color: #3498db;
+            margin-bottom: 15px;
+            font-size: 1.4rem;
+        }
+        
+        .input-section {
+            margin-bottom: 20px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #2c3e50;
+        }
+        
+        textarea {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 1rem;
+            resize: vertical;
+            min-height: 100px;
+        }
+        
+        .hint {
+            font-size: 0.9rem;
+            color: #7f8c8d;
+            margin-top: 5px;
+        }
+        
+        .buttons {
+            display: flex;
+            gap: 15px;
+            margin-top: 10px;
+        }
+        
+        button {
+            padding: 12px 20px;
+            border: none;
+            border-radius: 5px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .calculate-btn {
+            background-color: #3498db;
+            color: white;
+            flex-grow: 2;
+        }
+        
+        .calculate-btn:hover {
+            background-color: #2980b9;
+        }
+        
+        .clear-btn {
+            background-color: #e74c3c;
+            color: white;
+            flex-grow: 1;
+        }
+        
+        .clear-btn:hover {
+            background-color: #c0392b;
+        }
+        
+        .results {
+            background-color: #f9f9f9;
+            padding: 20px;
+            border-radius: 8px;
+        }
+        
+        .result-section {
+            margin-bottom: 20px;
+            padding-bottom: 20px;
+            border-bottom: 1px dashed #ddd;
+        }
+        
+        .result-section:last-child {
+            border-bottom: none;
+            margin-bottom: 0;
+            padding-bottom: 0;
+        }
+        
+        .result-value {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #2c3e50;
+            margin-top: 5px;
+        }
+        
+        .result-description {
+            font-size: 0.95rem;
+            color: #7f8c8d;
+            margin-top: 5px;
+        }
+        
+        .variance-formula {
+            background-color: #f1f8ff;
+            padding: 20px;
+            border-radius: 8px;
+            margin-top: 20px;
+        }
+        
+        .formula {
+            font-family: monospace;
+            background-color: white;
+            padding: 15px;
+            border-radius: 5px;
+            border-left: 4px solid #3498db;
+            margin: 15px 0;
+            font-size: 1.1rem;
+        }
+        
+        .warning {
+            background-color: #fff8e1;
+            padding: 15px;
+            border-radius: 5px;
+            border-left: 4px solid #ffc107;
+            margin-top: 20px;
+        }
+        
+        @media (max-width: 600px) {
+            .container {
+                padding: 15px;
+            }
+            
+            .buttons {
+                flex-direction: column;
+            }
+            
+            button {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Calculadora de Varianza Muestral y Poblacional</h1>
+            <p class="description">Ingresa tus datos para calcular la varianza y desviación estándar de una muestra o población completa.</p>
+        </header>
+        
+        <div class="calculator">
+            <div class="data-input">
+                <h2>Ingreso de Datos</h2>
+                
+                <div class="input-section">
+                    <label for="dataInput">Conjunto de datos (separados por comas, espacios o saltos de línea):</label>
+                    <textarea id="dataInput" placeholder="Ejemplo: 12, 15, 18, 22, 24, 25, 29, 30, 32, 35">12, 15, 18, 22, 24, 25, 29, 30, 32, 35</textarea>
+                    <p class="hint">Puedes ingresar números enteros o decimales. Los valores no numéricos serán ignorados.</p>
+                </div>
+                
+                <div class="buttons">
+                    <button id="calculateBtn" class="calculate-btn">Calcular Varianza</button>
+                    <button id="clearBtn" class="clear-btn">Limpiar Datos</button>
+                </div>
+            </div>
+            
+            <div class="results">
+                <h2>Resultados</h2>
+                
+                <div class="result-section">
+                    <h3>Datos Estadísticos Básicos</h3>
+                    <p id="dataCount">Número de datos: -</p>
+                    <p id="dataMean">Media (promedio): -</p>
+                    <p id="dataSum">Suma total: -</p>
+                </div>
+                
+                <div class="result-section">
+                    <h3>Varianza Poblacional (σ²)</h3>
+                    <p class="result-value" id="populationVariance">-</p>
+                    <p class="result-description">Desviación estándar poblacional (σ): <span id="populationStdDev">-</span></p>
+                </div>
+                
+                <div class="result-section">
+                    <h3>Varianza Muestral (s²)</h3>
+                    <p class="result-value" id="sampleVariance">-</p>
+                    <p class="result-description">Desviación estándar muestral (s): <span id="sampleStdDev">-</span></p>
+                </div>
+            </div>
+            
+            <div class="variance-formula">
+                <h2>Fórmulas de Cálculo</h2>
+                
+                <h3>Varianza Poblacional:</h3>
+                <div class="formula">
+                    σ² = Σ(xᵢ - μ)² / N
+                </div>
+                <p>Donde: xᵢ = cada valor, μ = media poblacional, N = número total de elementos en la población.</p>
+                
+                <h3>Varianza Muestral:</h3>
+                <div class="formula">
+                    s² = Σ(xᵢ - x̄)² / (n - 1)
+                </div>
+                <p>Donde: xᵢ = cada valor, x̄ = media muestral, n = número de elementos en la muestra.</p>
+                
+                <div class="warning">
+                    <strong>Nota:</strong> La varianza muestral divide por (n-1) en lugar de n para obtener un estimador insesgado de la varianza poblacional. Esto corrige el sesgo que ocurre al usar la media muestral en lugar de la media poblacional.
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const dataInput = document.getElementById('dataInput');
+            const calculateBtn = document.getElementById('calculateBtn');
+            const clearBtn = document.getElementById('clearBtn');
+            
+            // Elementos de resultados
+            const dataCount = document.getElementById('dataCount');
+            const dataMean = document.getElementById('dataMean');
+            const dataSum = document.getElementById('dataSum');
+            const populationVariance = document.getElementById('populationVariance');
+            const populationStdDev = document.getElementById('populationStdDev');
+            const sampleVariance = document.getElementById('sampleVariance');
+            const sampleStdDev = document.getElementById('sampleStdDev');
+            
+            // Función para parsear los datos del textarea
+            function parseData(input) {
+                // Reemplazar comas y saltos de línea por espacios
+                const cleanedInput = input.replace(/[,\n]/g, ' ');
+                // Separar por espacios y convertir a números
+                const numbers = cleanedInput.split(' ')
+                    .map(item => item.trim())
+                    .filter(item => item !== '')
+                    .map(item => parseFloat(item))
+                    .filter(item => !isNaN(item));
+                
+                return numbers;
+            }
+            
+            // Función para calcular la media
+            function calculateMean(data) {
+                const sum = data.reduce((acc, val) => acc + val, 0);
+                return sum / data.length;
+            }
+            
+            // Función para calcular la varianza poblacional
+            function calculatePopulationVariance(data) {
+                const mean = calculateMean(data);
+                const squaredDifferences = data.map(val => Math.pow(val - mean, 2));
+                const sumSquaredDifferences = squaredDifferences.reduce((acc, val) => acc + val, 0);
+                return sumSquaredDifferences / data.length;
+            }
+            
+            // Función para calcular la varianza muestral
+            function calculateSampleVariance(data) {
+                const mean = calculateMean(data);
+                const squaredDifferences = data.map(val => Math.pow(val - mean, 2));
+                const sumSquaredDifferences = squaredDifferences.reduce((acc, val) => acc + val, 0);
+                return sumSquaredDifferences / (data.length - 1);
+            }
+            
+            // Función para calcular los resultados y mostrarlos
+            function calculateAndDisplay() {
+                const data = parseData(dataInput.value);
+                
+                if (data.length === 0) {
+                    alert("Por favor, ingresa al menos un valor numérico.");
+                    return;
+                }
+                
+                if (data.length === 1) {
+                    alert("Se requiere al menos 2 valores para calcular la varianza muestral.");
+                    return;
+                }
+                
+                // Calcular estadísticas básicas
+                const count = data.length;
+                const sum = data.reduce((acc, val) => acc + val, 0);
+                const mean = calculateMean(data);
+                
+                // Calcular varianzas
+                const popVariance = calculatePopulationVariance(data);
+                const sampleVarianceValue = calculateSampleVariance(data);
+                
+                // Calcular desviaciones estándar
+                const popStdDev = Math.sqrt(popVariance);
+                const sampleStdDevValue = Math.sqrt(sampleVarianceValue);
+                
+                // Mostrar resultados
+                dataCount.textContent = `Número de datos: ${count}`;
+                dataMean.textContent = `Media (promedio): ${mean.toFixed(4)}`;
+                dataSum.textContent = `Suma total: ${sum.toFixed(4)}`;
+                
+                populationVariance.textContent = popVariance.toFixed(6);
+                populationStdDev.textContent = popStdDev.toFixed(6);
+                
+                sampleVariance.textContent = sampleVarianceValue.toFixed(6);
+                sampleStdDev.textContent = sampleStdDevValue.toFixed(6);
+            }
+            
+            // Función para limpiar los datos
+            function clearData() {
+                dataInput.value = '';
+                dataCount.textContent = 'Número de datos: -';
+                dataMean.textContent = 'Media (promedio): -';
+                dataSum.textContent = 'Suma total: -';
+                populationVariance.textContent = '-';
+                populationStdDev.textContent = '-';
+                sampleVariance.textContent = '-';
+                sampleStdDev.textContent = '-';
+            }
+            
+            // Event listeners
+            calculateBtn.addEventListener('click', calculateAndDisplay);
+            clearBtn.addEventListener('click', clearData);
+            
+            // Calcular automáticamente al cargar la página con los datos de ejemplo
+            calculateAndDisplay();
+        });
+    </script>
+</body>
+</html>
